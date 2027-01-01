@@ -1,0 +1,224 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import worker from "../src/index.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const PUBLIC_DIR = path.join(ROOT, "public");
+
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".png": "image/png",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8"
+};
+
+const ROUTES = [
+  { route: "/", file: "index.html" },
+  { route: "/lyfe-line", file: "lyfe-line.html" },
+  { route: "/productions", file: "productions.html" },
+  { route: "/artists", file: "artists.html" },
+  { route: "/playhouse", file: "playhouse.html" },
+  { route: "/give-back", file: "give-back.html" },
+  { route: "/about", file: "about.html" },
+  { route: "/contact", file: "contact.html" },
+  { route: "/privacy", file: "privacy.html" },
+  { route: "/terms", file: "terms.html" }
+];
+
+function createMockEnv() {
+  return {
+    ASSETS: {
+      async fetch(request) {
+        const url = new URL(request.url);
+        let rel = decodeURIComponent(url.pathname);
+        if (rel === "/") rel = "/index.html";
+        const filePath = path.join(PUBLIC_DIR, rel.replace(/^\/+/, ""));
+        if (!filePath.startsWith(PUBLIC_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+          return new Response("Not Found", { status: 404 });
+        }
+        const ext = path.extname(filePath).toLowerCase();
+        const body = fs.readFileSync(filePath);
+        return new Response(body, {
+          status: 200,
+          headers: { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" }
+        });
+      }
+    }
+  };
+}
+
+function assertSecurityHeaders(res, { expectHsts = true } = {}) {
+  const csp = res.headers.get("Content-Security-Policy") || "";
+  assert.ok(csp.includes("script-src 'self'"), "CSP must lock script-src to 'self'");
+  assert.ok(!csp.includes("'unsafe-inline'"), "CSP must not allow 'unsafe-inline'");
+  assert.ok(csp.includes("frame-ancestors 'none'"), "CSP must block framing");
+  assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(res.headers.get("X-Frame-Options"), "DENY");
+  assert.equal(res.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
+  if (expectHsts) {
+    assert.ok((res.headers.get("Strict-Transport-Security") || "").includes("max-age=31536000"));
+  }
+}
+
+test("all 10 corporate routes return 200 with strict security headers and valid SEO tags", async () => {
+  const env = createMockEnv();
+  for (const { route } of ROUTES) {
+    const res = await worker.fetch(new Request(`https://teamlyfe.net${route}`), env);
+    assert.equal(res.status, 200, `Expected 200 for ${route}`);
+    assertSecurityHeaders(res);
+    const html = await res.text();
+    assert.match(html, /<title>[^<]+<\/title>/i, `${route} missing <title>`);
+    assert.match(html, /<meta name="description" content="[^"]+"/i, `${route} missing meta description`);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://teamlyfe\\.net${route === "/" ? "/" : route}">`, "i"), `${route} canonical mismatch`);
+    const h1Count = (html.match(/<h1[\s>]/gi) || []).length;
+    assert.equal(h1Count, 1, `${route} must have exactly one <h1>, got ${h1Count}`);
+    assert.ok(html.includes('href="https://artists.teamlyfe.net"'), `${route} missing Artist Portal link`);
+    assert.ok(html.includes('href="https://admin.teamlyfe.net"'), `${route} missing Admin Console link`);
+    assert.ok(html.includes("GIVE BACK") && html.includes("GAME ON") && html.includes("GIVE LIFE"), `${route} missing company tagline`);
+  }
+});
+
+test("trailing-slash and direct .html routes 301-redirect to canonical clean URLs", async () => {
+  const env = createMockEnv();
+  for (const { route, file } of ROUTES) {
+    if (route === "/") continue;
+    const slashRes = await worker.fetch(new Request(`https://teamlyfe.net${route}/`), env);
+    assert.equal(slashRes.status, 301, `Expected 301 for ${route}/`);
+    assert.equal(slashRes.headers.get("Location"), `https://teamlyfe.net${route}`);
+    assertSecurityHeaders(slashRes);
+
+    const htmlRes = await worker.fetch(new Request(`https://teamlyfe.net/${file}`), env);
+    assert.equal(htmlRes.status, 301, `Expected 301 for /${file}`);
+    assert.equal(htmlRes.headers.get("Location"), `https://teamlyfe.net${route}`);
+    assertSecurityHeaders(htmlRes);
+  }
+});
+
+test("/api/health, /robots.txt, /sitemap.xml, branded 404, and 405 enforcement", async () => {
+  const env = createMockEnv();
+
+  const healthRes = await worker.fetch(new Request("https://teamlyfe.net/api/health"), env);
+  assert.equal(healthRes.status, 200);
+  assertSecurityHeaders(healthRes);
+  const health = await healthRes.json();
+  assert.equal(health.status, "online");
+  assert.equal(health.service, "teamlyfe-main");
+  assert.equal(health.domain, "teamlyfe.net");
+
+  const robotsRes = await worker.fetch(new Request("https://teamlyfe.net/robots.txt"), env);
+  assert.equal(robotsRes.status, 200);
+  assert.ok((await robotsRes.text()).includes("https://teamlyfe.net/sitemap.xml"));
+
+  const sitemapRes = await worker.fetch(new Request("https://teamlyfe.net/sitemap.xml"), env);
+  assert.equal(sitemapRes.status, 200);
+  const sitemap = await sitemapRes.text();
+  for (const { route } of ROUTES) {
+    assert.ok(sitemap.includes(`<loc>https://teamlyfe.net${route}</loc>`), `sitemap missing ${route}`);
+  }
+
+  const notFoundRes = await worker.fetch(new Request("https://teamlyfe.net/no-such-page"), env);
+  assert.equal(notFoundRes.status, 404);
+  assertSecurityHeaders(notFoundRes);
+  const notFoundHtml = await notFoundRes.text();
+  assert.ok(notFoundHtml.includes("404") && notFoundHtml.includes("Return Home"));
+
+  const headRes = await worker.fetch(new Request("https://teamlyfe.net/lyfe-line", { method: "HEAD" }), env);
+  assert.equal(headRes.status, 200);
+  assert.equal(await headRes.text(), "");
+
+  const postRes = await worker.fetch(new Request("https://teamlyfe.net/api/health", { method: "POST" }), env);
+  assert.equal(postRes.status, 405);
+  assertSecurityHeaders(postRes);
+
+  const postPageRes = await worker.fetch(new Request("https://teamlyfe.net/", { method: "POST" }), env);
+  assert.equal(postPageRes.status, 405);
+});
+
+test("zero inline scripts/styles and zero broken local href/src references across all HTML pages", () => {
+  const htmlFiles = [...ROUTES.map((r) => r.file), "404.html"];
+  const knownRoutes = new Set(ROUTES.map((r) => r.route));
+
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, file), "utf8");
+    // No inline <script> bodies
+    const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    assert.ok(scriptTags.length >= 1, `${file} missing external site.js`);
+    for (const [, attrs, body] of scriptTags) {
+      assert.match(attrs, /\bsrc=["']\/assets\/js\/site\.js["']/i, `${file} unexpected script src: ${attrs}`);
+      assert.equal(body.trim(), "", `${file} contains inline script body`);
+    }
+    // No inline style attributes or <style> blocks
+    assert.doesNotMatch(html, /\sstyle=["']/i, `${file} contains inline style attribute`);
+    assert.doesNotMatch(html, /<style\b/i, `${file} contains inline <style> tag`);
+    assert.doesNotMatch(html, /\son[a-z]+=["']/i, `${file} contains inline event handler`);
+
+    // Verify all internal href and src attributes resolve
+    for (const [, rawRef] of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)) {
+      if (/^(?:https?:|mailto:|#)/i.test(rawRef)) continue;
+      const cleanRef = rawRef.split("#")[0].split("?")[0];
+      if (!cleanRef) continue;
+      if (knownRoutes.has(cleanRef)) continue;
+      const assetPath = path.join(PUBLIC_DIR, cleanRef.replace(/^\/+/, ""));
+      assert.ok(fs.existsSync(assetPath), `${file} references missing local path: ${rawRef}`);
+    }
+  }
+});
+
+test("business rules and copy compliance guards", () => {
+  const allHtml = [...ROUTES.map((r) => r.file), "404.html"]
+    .map((f) => fs.readFileSync(path.join(PUBLIC_DIR, f), "utf8"))
+    .join("\n");
+
+  const lyfeLine = fs.readFileSync(path.join(PUBLIC_DIR, "lyfe-line.html"), "utf8");
+  const giveBack = fs.readFileSync(path.join(PUBLIC_DIR, "give-back.html"), "utf8");
+  const privacy = fs.readFileSync(path.join(PUBLIC_DIR, "privacy.html"), "utf8");
+  const terms = fs.readFileSync(path.join(PUBLIC_DIR, "terms.html"), "utf8");
+
+  // Forbidden stale strings
+  assert.doesNotMatch(allHtml, /70\s*\/\s*30|South Bend|GIVE GAME ON/i);
+  assert.doesNotMatch(allHtml, /guaranteed delivery/i);
+
+  // Exact LYFE-Line distribution, pricing, Founding 20, Co-Lab, and status facts
+  assert.ok(lyfeLine.includes("450+ Global Distribution Platforms"));
+  assert.ok(lyfeLine.includes("7-day release window"));
+  assert.ok(lyfeLine.includes("Four Pillars of Human Authorship"));
+  for (const dsp of ["spotify", "apple-music", "youtube-music", "pandora", "iheartradio", "amazon-music", "tiktok", "deezer"]) {
+    assert.ok(lyfeLine.includes(`/assets/brand/dsp/${dsp}.svg`), `Missing DSP logo ${dsp}`);
+  }
+  for (const price of ["$19.99", "$17.99", "$39.99", "$34.99", "$79.99", "$69.99"]) {
+    assert.ok(lyfeLine.includes(price), `Missing approved price ${price}`);
+  }
+  assert.ok(lyfeLine.includes("100% Artist Share / 0% Team LYFE"));
+  assert.ok(lyfeLine.includes("$0 net label share"));
+  assert.ok(lyfeLine.includes("$30 per track"));
+  assert.match(lyfeLine, /10%[\s\S]{0,15}90% Artist Share/i);
+  assert.match(lyfeLine, /Stripe checkout is intentionally\s+disabled/i);
+  assert.match(lyfeLine, /Legacy Lock[\s\S]{0,40}not[\s\S]{0,50}active/i);
+
+  // Give Back accuracy
+  assert.ok(giveBack.includes("2% of net label share") || giveBack.includes("2% of that net label share"));
+  assert.ok(giveBack.includes("Extra Life") && giveBack.includes("Children"));
+  assert.ok(giveBack.includes("$0 net label share"));
+
+  // Corporate legal scope separation
+  assert.ok(privacy.includes("teamlyfe.net") && privacy.includes("artists.teamlyfe.net"));
+  assert.ok(terms.includes("State of\n          Indiana") || /State of\s+Indiana/i.test(terms));
+  assert.ok(/Legacy Lock.*not currently an active/i.test(terms));
+});
+
+test("wrangler.jsonc is completely isolated from LYFE-Line bindings and custom domains stay commented", () => {
+  const raw = fs.readFileSync(path.join(ROOT, "wrangler.jsonc"), "utf8");
+  assert.match(raw, /"name"\s*:\s*"teamlyfe-main"/);
+  assert.doesNotMatch(raw, /"name"\s*:\s*"lyfe-line/);
+  assert.doesNotMatch(raw, /supabase|r2_buckets|d1_databases|kv_namespaces|STRIPE/i);
+  // Active routes must remain commented out until owner approval
+  assert.doesNotMatch(raw, /^\s*"routes"\s*:/m);
+});

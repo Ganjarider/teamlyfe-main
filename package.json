@@ -1,0 +1,12 @@
+{
+  "name": "teamlyfe-main",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Team LYFE Productions LLC corporate website (teamlyfe.net) — independent Cloudflare Worker",
+  "scripts": {
+    "check": "node --check src/index.js && node --check public/assets/js/site.js",
+    "test": "node --test tests/*.test.mjs",
+    "dry-run": "npx wrangler deploy --dry-run"
+  }
+}

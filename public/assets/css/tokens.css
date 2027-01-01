@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Team LYFE Productions LLC — Midnight Emerald Corporate Design Tokens
+   Domain: teamlyfe.net | Tagline: GIVE BACK • GAME ON • GIVE LIFE
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Obsidian Emerald Surfaces */
+  --tl-bg-deep: #030a08;
+  --tl-bg-canvas: #06110e;
+  --tl-surface-1: #0a1814;
+  --tl-surface-2: #0f221d;
+  --tl-surface-3: #142b24;
+  --tl-surface-input: #071411;
+  --tl-surface-nav: rgba(4, 12, 10, 0.90);
+
+  /* Brand Emerald */
+  --tl-emerald-700: #047857;
+  --tl-emerald-600: #059669;
+  --tl-emerald-500: #10b981;
+  --tl-emerald-400: #34d399;
+  --tl-emerald-300: #6ee7b7;
+  --tl-emerald-tint: rgba(52, 211, 153, 0.10);
+  --tl-emerald-border: rgba(52, 211, 153, 0.28);
+
+  /* Champagne Gold */
+  --tl-gold-700: #9f7428;
+  --tl-gold-600: #b88b3b;
+  --tl-gold-500: #d4af37;
+  --tl-gold-400: #e6c27a;
+  --tl-gold-200: #f5db9c;
+  --tl-gold-tint: rgba(230, 194, 122, 0.09);
+  --tl-gold-border: rgba(230, 194, 122, 0.22);
+  --tl-gold-border-strong: rgba(230, 194, 122, 0.42);
+
+  /* Restrained Audio-Inspired Telemetry Accents */
+  --tl-cyan: #22d3ee;
+  --tl-magenta: #e879f9;
+
+  /* Hairlines */
+  --tl-border: rgba(230, 194, 122, 0.16);
+  --tl-border-subtle: rgba(255, 255, 255, 0.08);
+  --tl-border-strong: rgba(230, 194, 122, 0.34);
+
+  /* Accessible Typography (>= 4.5:1 contrast on #06110e) */
+  --tl-text-primary: #f8f6f0;
+  --tl-text-body: #d6dfd9;
+  --tl-text-secondary: #9fb3aa;
+  --tl-text-muted: #849a90;
+  --tl-text-on-gold: #06110e;
+  --tl-text-on-emerald: #03150e;
+
+  /* Semantic Feedback */
+  --tl-info-bg: rgba(34, 211, 238, 0.08);
+  --tl-info-border: rgba(34, 211, 238, 0.28);
+  --tl-info-text: #a5f3fc;
+  --tl-warn-bg: rgba(230, 194, 122, 0.10);
+  --tl-warn-border: rgba(230, 194, 122, 0.34);
+  --tl-warn-text: #f5db9c;
+  --tl-success-bg: rgba(52, 211, 153, 0.10);
+  --tl-success-border: rgba(52, 211, 153, 0.34);
+  --tl-success-text: #a7f3d0;
+  --tl-danger-bg: rgba(251, 113, 133, 0.12);
+  --tl-danger-border: rgba(251, 113, 133, 0.38);
+  --tl-danger-text: #fecdd3;
+
+  /* Font Stacks */
+  --tl-font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --tl-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Layout & Rhythm */
+  --tl-max: 1200px;
+  --tl-radius-sm: 10px;
+  --tl-radius-md: 14px;
+  --tl-radius-lg: 18px;
+  --tl-radius-pill: 9999px;
+  --tl-shadow-card: 0 18px 42px rgba(0, 0, 0, 0.36);
+  --tl-shadow-gold: 0 10px 28px rgba(230, 194, 122, 0.16);
+  --tl-transition: 0.2s ease;
+}

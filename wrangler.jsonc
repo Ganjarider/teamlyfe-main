@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "teamlyfe-main",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://teamlyfe.net",
+    "ARTIST_PORTAL_URL": "https://artists.teamlyfe.net",
+    "ADMIN_PORTAL_URL": "https://admin.teamlyfe.net"
+  }
+  // Custom domains — DO NOT ACTIVATE until explicit owner approval:
+  // "routes": [
+  //   { "pattern": "teamlyfe.net", "custom_domain": true },
+  //   { "pattern": "www.teamlyfe.net", "custom_domain": true }
+  // ]
+}
