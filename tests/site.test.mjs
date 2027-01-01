@@ -85,21 +85,47 @@ test("all 10 corporate routes return 200 with strict security headers and valid 
     assert.ok(html.includes("GIVE BACK") && html.includes("GAME ON") && html.includes("GIVE LIFE"), `${route} missing company tagline`);
     const navMatch = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/i);
     assert.ok(navMatch, `${route} missing desktop-nav`);
-    const expectedNav = [
-      ["/", "Home"],
-      ["/lyfe-line/", "LYFE-Line"],
-      ["/productions", "Productions"],
-      ["/artists", "Artists"],
-      ["/playhouse", "Playhouse"],
-      ["/give-back", "Give Back"],
-      ["/about", "About"],
-      ["/contact", "Contact"]
-    ];
-    for (const [href, label] of expectedNav) {
-      assert.ok(
-        navMatch[1].includes(`href="${href}"`) && navMatch[1].includes(`>${label}</a>`),
-        `${route} desktop-nav missing ${label} (${href})`
-      );
+    if (route === "/") {
+      for (const [href, label] of [
+        ["#productions", "Productions"],
+        ["#lyfe-line", "LYFE-Line"],
+        ["#playhouse", "Playhouse"],
+        ["#give-back", "Give Back"]
+      ]) {
+        assert.ok(
+          navMatch[1].includes(`href="${href}"`) && navMatch[1].includes(`>${label}</a>`),
+          `/ desktop-nav missing ${label} (${href})`
+        );
+      }
+      assert.ok(html.includes('href="/lyfe-line/"'), "/ missing Launch LYFE-Line link");
+      for (const asset of [
+        "/assets/brand/team-lyfe-seal.webp",
+        "/assets/brand/team-lyfe-hero-banner.webp",
+        "/assets/brand/lyfe-line-logo-full.webp",
+        "/assets/brand/team-lyfe-beam-ai-is-here.webp"
+      ]) {
+        assert.ok(html.includes(asset), `/ missing official brand asset ${asset}`);
+      }
+      assert.ok(html.includes('id="ai-is-here"'), "/ missing BEAM spotlight section");
+      assert.ok(html.includes('id="privacyModal"'), "/ missing privacy modal");
+      assert.ok(html.includes('id="termsModal"'), "/ missing terms modal");
+    } else {
+      const expectedNav = [
+        ["/", "Home"],
+        ["/lyfe-line/", "LYFE-Line"],
+        ["/productions", "Productions"],
+        ["/artists", "Artists"],
+        ["/playhouse", "Playhouse"],
+        ["/give-back", "Give Back"],
+        ["/about", "About"],
+        ["/contact", "Contact"]
+      ];
+      for (const [href, label] of expectedNav) {
+        assert.ok(
+          navMatch[1].includes(`href="${href}"`) && navMatch[1].includes(`>${label}</a>`),
+          `${route} desktop-nav missing ${label} (${href})`
+        );
+      }
     }
     if (route === "/lyfe-line") {
       assert.ok(html.includes('href="/lyfe-line/login"'), "/lyfe-line missing direct Artist Sign In link");
@@ -228,7 +254,7 @@ test("business rules and copy compliance guards", () => {
   assert.ok(lyfeLine.includes("$0 net label share"));
   assert.ok(lyfeLine.includes("$30 per track"));
   assert.match(lyfeLine, /10%[\s\S]{0,15}90% Artist Share/i);
-  assert.match(allHtml, /MUSIC\. PURPOSE\. COMMUNITY\. FOREVER\./);
+  assert.match(allHtml, /MUSIC\. PURPOSE\. COMMUNITY\. FOREVER\./i);
   assert.ok(lyfeLine.includes("1099 / W-8BEN"));
   assert.match(lyfeLine, /Stripe checkout is intentionally\s+disabled/i);
   assert.match(lyfeLine, /Legacy Lock[\s\S]{0,40}not[\s\S]{0,50}active/i);

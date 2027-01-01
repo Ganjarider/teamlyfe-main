@@ -3,333 +3,398 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Team LYFE Productions LLC — Music, Media, Gaming &amp; Community</title>
-  <meta name="description" content="Team LYFE Productions LLC is an independent music, media, gaming, and community company. Home of LYFE-Line Music Distribution, Team LYFE Productions, Playhouse, and Give Back. GIVE BACK • GAME ON • GIVE LIFE.">
+  <title>Team LYFE Productions LLC — Give Back • Game On • Give Life.</title>
+  <meta name="description" content="Team LYFE Productions LLC — Independent record label, LYFE-Line Music Distribution across 450+ Global Distribution Platforms, Ganjarider's Playhouse live-streaming network, and Extra Life charity community.">
   <link rel="canonical" href="https://teamlyfe.net/">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <meta property="og:site_name" content="Team LYFE Productions LLC">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Team LYFE Productions LLC — GIVE BACK • GAME ON • GIVE LIFE">
-  <meta property="og:description" content="Independent music distribution, production services, gaming entertainment, and community impact under one corporate home.">
   <meta property="og:url" content="https://teamlyfe.net/">
-  <meta property="og:image" content="https://teamlyfe.net/assets/brand/hero-emblem.webp">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#06110e">
+  <meta property="og:title" content="Team LYFE Productions LLC — Give Back • Game On • Give Life.">
+  <meta property="og:description" content="Independent record label, creator-first music distribution hub, multi-platform live-streaming network, and charity-driven community.">
+  <meta property="og:image" content="https://teamlyfe.net/assets/brand/team-lyfe-hero-banner.webp">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/tokens.css">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/home.css">
+  <script src="/assets/js/site.js" defer></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="ambient-bg" aria-hidden="true"></div>
 
+  <!-- 1. MINIMAL STICKY NAVBAR -->
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-lockup" href="/" aria-label="Team LYFE Productions LLC Home">
-        <img src="/assets/brand/lyfe-line-avatar.webp" alt="Team LYFE emblem" width="42" height="42">
-        <span class="brand-text">
-          <span class="brand-name">TEAM LYFE</span>
-          <span class="brand-sub">Productions LLC</span>
+    <div class="wrap-7xl header-inner">
+      <a href="#top" class="brand-link" aria-label="Team LYFE Productions LLC home">
+        <span class="brand-seal-ring">
+          <img src="/assets/brand/team-lyfe-seal.webp" alt="Team LYFE Productions circular record label seal" width="40" height="40">
         </span>
+        <span class="brand-wordmark">TEAM <span class="text-gold">LYFE</span></span>
       </a>
 
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/" data-nav-route="/">Home</a>
-        <a class="nav-link" href="/lyfe-line/" data-nav-route="/lyfe-line">LYFE-Line</a>
-        <a class="nav-link" href="/productions" data-nav-route="/productions">Productions</a>
-        <a class="nav-link" href="/artists" data-nav-route="/artists">Artists</a>
-        <a class="nav-link" href="/playhouse" data-nav-route="/playhouse">Playhouse</a>
-        <a class="nav-link" href="/give-back" data-nav-route="/give-back">Give Back</a>
-        <a class="nav-link" href="/about" data-nav-route="/about">About</a>
-        <a class="nav-link" href="/contact" data-nav-route="/contact">Contact</a>
+      <nav class="desktop-nav" aria-label="Primary">
+        <a href="#productions" class="nav-hover-gold">Productions</a>
+        <a href="#lyfe-line" class="nav-hover-cyan">LYFE-Line</a>
+        <a href="#playhouse" class="nav-hover-magenta">Playhouse</a>
+        <a href="#give-back" class="nav-hover-emerald">Give Back</a>
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn--gold btn--sm" href="/lyfe-line/login">Artist Portal</a>
-        <a class="btn btn--ghost btn--sm" href="/lyfe-line/admin">Admin</a>
+        <a href="/lyfe-line/" class="btn-launch">Launch LYFE-Line</a>
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          class="mobile-menu-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+        >
+          <svg id="menuIconOpen" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+          <svg id="menuIconClose" class="is-hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
       </div>
-
-      <button
-        id="mobileMenuToggle"
-        class="menu-toggle"
-        type="button"
-        aria-label="Toggle navigation menu"
-        aria-expanded="false"
-        aria-controls="mobileDrawer"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
     </div>
 
-    <div id="mobileDrawer" class="mobile-drawer" hidden>
-      <nav class="mobile-nav-list" aria-label="Mobile navigation">
-        <a href="/" data-nav-route="/">Home</a>
-        <a href="/lyfe-line/" data-nav-route="/lyfe-line">LYFE-Line Music Distribution</a>
-        <a href="/productions" data-nav-route="/productions">Team LYFE Productions</a>
-        <a href="/artists" data-nav-route="/artists">Artist Resources</a>
-        <a href="/playhouse" data-nav-route="/playhouse">Playhouse Gaming</a>
-        <a href="/give-back" data-nav-route="/give-back">Give Back</a>
-        <a href="/about" data-nav-route="/about">About</a>
-        <a href="/contact" data-nav-route="/contact">Contact</a>
+    <div id="mobileMenu" class="mobile-menu is-hidden">
+      <nav class="mobile-nav" aria-label="Mobile">
+        <a href="#productions" class="mobile-link nav-hover-gold">Productions</a>
+        <a href="#lyfe-line" class="mobile-link nav-hover-cyan">LYFE-Line</a>
+        <a href="#playhouse" class="mobile-link nav-hover-magenta">Playhouse</a>
+        <a href="#give-back" class="mobile-link nav-hover-emerald">Give Back</a>
+        <a href="/lyfe-line/" class="mobile-link mobile-link-cta">Launch LYFE-Line</a>
       </nav>
-      <div class="mobile-drawer-actions">
-        <a class="btn btn--gold btn--sm btn--full" href="/lyfe-line/login">Artist Portal</a>
-        <a class="btn btn--ghost btn--sm btn--full" href="/lyfe-line/admin">Admin</a>
-      </div>
     </div>
   </header>
 
   <main id="main-content">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <p class="tagline-line">GIVE BACK &bull; GAME ON &bull; GIVE LIFE</p>
-          <h1>Built for Independent Creators, Players &amp; Communities</h1>
-          <p class="hero-lead">
-            Team LYFE Productions LLC brings together artist-first music distribution, hands-on audio
-            production, creator gaming culture, and charitable outreach—grounded in human authorship
-            and transparent written agreements.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn--gold" href="/lyfe-line/">Explore LYFE-Line</a>
-            <a class="btn btn--emerald" href="/give-back">See Our Give Back Mission</a>
-            <a class="btn btn--ghost" href="/lyfe-line/login">Open Artist Portal</a>
-          </div>
-        </div>
+    <!-- 2. HERO SECTION -->
+    <section class="wrap-6xl hero-section">
+      <div class="hero-badge">
+        <span class="hero-badge-dot" aria-hidden="true"></span>
+        Team LYFE Productions LLC &bull; Indiana
+      </div>
 
-        <div class="hero-visual">
-          <div class="emblem-frame">
-            <img
-              src="/assets/brand/hero-emblem.webp"
-              alt="Team LYFE Productions LLC circular crest emblem"
-              width="360"
-              height="360"
-            >
-          </div>
+      <h1 class="hero-title">
+        Give Back &bull; <span class="gradient-text-hero">Game On</span> &bull; Give Life.
+      </h1>
+
+      <p class="hero-lead">
+        Independent record label, creator-first music distribution hub, multi-platform live-streaming network, and charity-driven community.
+      </p>
+
+      <div class="hero-ctas">
+        <a href="#lyfe-line-spotlight" class="btn-hero-primary">Explore LYFE-Line</a>
+        <a href="#productions" class="btn-hero-secondary">Our Music &amp; Label</a>
+      </div>
+
+      <div class="hero-banner-frame">
+        <div class="hero-banner-inner">
+          <img
+            src="/assets/brand/team-lyfe-hero-banner.webp"
+            alt="Team LYFE Productions wide hero banner — Music. Purpose. Community. Forever."
+            width="1920"
+            height="823"
+          >
+          <div class="hero-banner-vignette" aria-hidden="true"></div>
         </div>
       </div>
     </section>
 
-    <div class="container">
-      <div class="metrics-bar" aria-label="Company highlights">
-        <div class="metric-item">
-          <span class="metric-val metric-val--gold">450+</span>
-          <span class="metric-label">Global Distribution Platforms via LYFE-Line</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-val">4</span>
-          <span class="metric-label">Pillars of Human Authorship</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-val metric-val--cyan">7-Day</span>
-          <span class="metric-label">Minimum release review window</span>
-        </div>
-        <div class="metric-item">
-          <span class="metric-val metric-val--gold">2%</span>
-          <span class="metric-label">Of net label share supports Extra Life / CMNH</span>
-        </div>
+    <!-- 3. 4-PILLAR ECOSYSTEM GRID -->
+    <section class="wrap-7xl section-pillars reveal">
+      <div class="section-heading-wrap">
+        <p class="section-eyebrow">One Ecosystem</p>
+        <h2 class="section-title">Four Pillars. One Mission.</h2>
       </div>
-    </div>
 
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Corporate Divisions</span>
-          <h2>One Company, Four Focused Missions</h2>
-          <p>
-            Every division operates under Team LYFE Productions LLC with clear separation between
-            this public corporate website and our authenticated artist and label portals.
-          </p>
-        </div>
-
-        <div class="grid-2">
-          <article class="surface-card surface-card--gold">
-            <div>
-              <span class="card-kicker">Music Distribution</span>
-              <h3>LYFE-Line Music Distribution</h3>
-              <p>
-                Independent distribution built for both Traditional and AI-Hybrid artists—featuring
-                release review across 450+ Global Distribution Platforms, our Founding 20 launch
-                cohort, annual subscription tiers, and negotiated Co-Lab agreements.
-              </p>
-            </div>
-            <a class="card-link" href="/lyfe-line/">View plans &amp; standards &rarr;</a>
-          </article>
-
-          <article class="surface-card">
-            <div>
-              <span class="card-kicker card-kicker--emerald">Studio &amp; Media</span>
-              <h3>Team LYFE Productions</h3>
-              <p>
-                Label operations, mixing, mastering, and Signal Flare / Tune-Up Through LYFE
-                production feedback available to roster artists and independent creators preparing
-                release-ready masters.
-              </p>
-            </div>
-            <a class="card-link" href="/productions">Explore production services &rarr;</a>
-          </article>
-
-          <article class="surface-card">
-            <div>
-              <span class="card-kicker card-kicker--cyan">Gaming &amp; Entertainment</span>
-              <h3>Team LYFE Playhouse</h3>
-              <p>
-                Community streams, collaborative gaming sessions, charity marathons, and practical
-                DMCA safe-harbor guidance for streamers pairing original music with live content.
-              </p>
-            </div>
-            <a class="card-link" href="/playhouse">Visit Playhouse &rarr;</a>
-          </article>
-
-          <article class="surface-card">
-            <div>
-              <span class="card-kicker card-kicker--magenta">Community Outreach</span>
-              <h3>Give Back</h3>
-              <p>
-                Our commitment starts with real-world impact: 2% of Team LYFE net label share
-                supports Extra Life and Children&rsquo;s Miracle Network Hospitals (Founding 20
-                agreements carry $0 net label share).
-              </p>
-            </div>
-            <a class="card-link" href="/give-back">Read our impact pledge &rarr;</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <hr class="spectrum-rule" aria-hidden="true">
-
-    <section class="section section--alt">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Creator Standards</span>
-          <h2>Craft, Authorship &amp; Clear Agreements</h2>
-          <p>
-            We reject spam uploads and hidden contract terms. Releases move through deliberate
-            human review before reaching distribution queues.
-          </p>
-        </div>
-
-        <div class="grid-3">
-          <article class="surface-card">
-            <div>
-              <span class="card-kicker card-kicker--emerald">Quality Gate</span>
-              <h3>Minimum 7-Day Window</h3>
-              <p>
-                Every release requires at least seven calendar days of lead time so artwork, audio
-                masters, metadata, and authorship disclosures can be checked properly.
-              </p>
-            </div>
-          </article>
-
-          <article class="surface-card">
-            <div>
-              <span class="card-kicker card-kicker--cyan">Human Oversight</span>
-              <h3>Traditional &amp; AI-Hybrid</h3>
-              <p>
-                We welcome fully traditional recordings and transparent AI-Hybrid workflows that
-                demonstrate meaningful creative control across our Four Pillars of Human Authorship.
-              </p>
-            </div>
-          </article>
-
-          <article class="surface-card">
-            <div>
-              <span class="card-kicker">Dedicated Portals</span>
-              <h3>Separate Operational Apps</h3>
-              <p>
-                Signed artists and label administrators manage agreements, audio masters, and
-                release pipelines through dedicated subdomains separate from this corporate site.
-              </p>
-            </div>
-            <a class="card-link" href="/artists">Artist onboarding overview &rarr;</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="cta-band">
+      <div class="pillars-grid">
+        <!-- Card 1 (Cyan): LYFE-Line Distribution -->
+        <article id="lyfe-line" class="glass-card card-cyan pillar-card">
           <div>
-            <span class="eyebrow">Portals &amp; Inquiries</span>
-            <h2>Ready to Connect With Team LYFE?</h2>
-            <p>
-              Existing roster members can sign straight into the Artist Portal. Prospective artists,
-              collaborators, and community partners can explore LYFE-Line plans or reach us directly.
+            <div class="pillar-top">
+              <div class="pillar-icon-box pillar-icon-cyan">
+                <img src="/assets/brand/lyfe-line-logo-full.webp" alt="LYFE-Line Music Distribution Logo" width="64" height="64">
+              </div>
+              <span class="pillar-tag tag-cyan">Distribution</span>
+            </div>
+            <h3 class="pillar-title">LYFE-Line Music Distribution</h3>
+            <p class="pillar-desc">
+              100% artist share on active plans, <strong class="text-white">Legacy Lock</strong> protection (no takedowns on lapsed subs), and AI-Hybrid friendly distribution across <strong class="text-white">450+ platforms</strong>.
             </p>
           </div>
-          <div class="hero-actions">
-            <a class="btn btn--gold" href="/lyfe-line/login">Artist Portal</a>
-            <a class="btn btn--ghost" href="/contact">Contact Team LYFE</a>
+          <div class="pillar-foot">
+            <a href="/lyfe-line/" class="pillar-cta text-cyan">
+              Enter LYFE-Line <span aria-hidden="true">&rarr;</span>
+            </a>
           </div>
+        </article>
+
+        <!-- Card 2 (Gold): Team LYFE Productions -->
+        <article id="productions" class="glass-card card-gold pillar-card">
+          <div>
+            <div class="pillar-top">
+              <div class="pillar-icon-box pillar-icon-gold">
+                <img src="/assets/brand/team-lyfe-seal.webp" alt="Team LYFE Productions Record Label Seal" width="64" height="64">
+              </div>
+              <span class="pillar-tag tag-gold">Record Label</span>
+            </div>
+            <h3 class="pillar-title">Team LYFE Productions</h3>
+            <p class="pillar-desc">
+              Independent record label home to <strong class="text-white">Ganjarider</strong>, <strong class="text-white">ImBrokenBone</strong>, and collaborative releases built with purpose and creative freedom.
+            </p>
+          </div>
+          <div class="pillar-foot">
+            <a href="/productions" class="pillar-cta text-gold">
+              Explore Productions <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 3 (Magenta): Ganjarider's Playhouse -->
+        <article id="playhouse" class="glass-card card-magenta pillar-card">
+          <div>
+            <div class="pillar-top">
+              <div class="pillar-icon-box pillar-icon-magenta">
+                <svg class="pillar-svg text-magenta" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 11h4m-2-2v4m7-2h.01M18 11h.01M5 7h14a3 3 0 013 3v4a3 3 0 01-3 3h-2l-2.5-2.5h-5L7 17H5a3 3 0 01-3-3v-4a3 3 0 013-3z"></path>
+                </svg>
+              </div>
+              <span class="pillar-tag tag-magenta">Live Streaming</span>
+            </div>
+            <h3 class="pillar-title">Ganjarider&rsquo;s Playhouse</h3>
+            <p class="pillar-desc">
+              Multi-platform live gaming, music production, and community streams across <strong class="text-white">YouTube, Twitch, Kick, Rumble,</strong> and <strong class="text-white">BEAMStream.GG</strong>.
+            </p>
+          </div>
+          <div class="pillar-foot">
+            <a href="/playhouse" class="pillar-cta text-magenta">
+              Visit Playhouse <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 4 (Emerald): Extra Life & Give Back -->
+        <article id="give-back" class="glass-card card-emerald pillar-card">
+          <div>
+            <div class="pillar-top">
+              <div class="pillar-icon-box pillar-icon-emerald">
+                <svg class="pillar-svg text-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"></path>
+                </svg>
+              </div>
+              <span class="pillar-tag tag-emerald">Charity Impact</span>
+            </div>
+            <h3 class="pillar-title">Extra Life &amp; Give Back</h3>
+            <p class="pillar-desc">
+              Annual charity gaming marathons supporting <strong class="text-white">Riley Hospital for Children</strong> and Children&rsquo;s Miracle Network Hospitals (relaunching late January 2027).
+            </p>
+          </div>
+          <div class="pillar-foot">
+            <a href="/give-back" class="pillar-cta text-emerald">
+              See Our Impact <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. FLAGSHIP COLLABORATION SPOTLIGHT — TEAM LYFE x BEAM -->
+    <section id="ai-is-here" class="wrap-7xl section-band reveal">
+      <div class="prismatic-frame">
+        <div class="beam-inner">
+          <div class="beam-halo">
+            <img
+              src="/assets/brand/team-lyfe-beam-ai-is-here.webp"
+              alt="Team LYFE x BEAM — AI IS HERE Collaboration Badge"
+              width="192"
+              height="192"
+            >
+          </div>
+
+          <div class="beam-copy">
+            <span class="beam-pill">Flagship Partnership</span>
+            <h2 class="beam-title">
+              Team LYFE &times; BEAM: <span class="gradient-text-hero">AI Is Here</span>
+            </h2>
+            <p class="beam-desc">
+              Our flagship album launch partnership with <strong class="text-white">BEAM Media Corp</strong>, uniting human storytelling, transparent creative credits, and cutting-edge music production.
+            </p>
+          </div>
+
+          <div class="beam-cta-wrap">
+            <a
+              href="https://ai-here-live.base44.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-beam"
+            >
+              Experience AI Is Here Live <span aria-hidden="true">&nearr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. LYFE-LINE DISTRIBUTION VALUE STRIP -->
+    <section id="lyfe-line-spotlight" class="wrap-7xl section-band reveal">
+      <div class="glass-card value-strip-card">
+        <div class="value-strip-inner">
+          <div class="value-strip-brand">
+            <div class="value-logo-box">
+              <img src="/assets/brand/lyfe-line-logo-full.webp" alt="LYFE-Line Music Distribution Logo" width="96" height="96">
+            </div>
+            <div>
+              <p class="value-kicker">Artist-First Infrastructure</p>
+              <h2 class="value-title">LYFE-Line Distribution</h2>
+              <p class="value-sub">Keep your catalog live, protected, and fairly credited.</p>
+            </div>
+          </div>
+
+          <div class="value-pills-grid">
+            <div class="value-pill">
+              <span class="value-pill-title text-cyan">450+ Global DSPs</span>
+              <span class="value-pill-sub">Spotify, Apple Music, TikTok, YouTube &amp; more</span>
+            </div>
+            <div class="value-pill">
+              <span class="value-pill-title text-emerald">100% Active Artist Share</span>
+              <span class="value-pill-sub">Zero Team LYFE label share while subscribed</span>
+            </div>
+            <div class="value-pill">
+              <span class="value-pill-title text-gold">Legacy Lock (No Takedowns)</span>
+              <span class="value-pill-sub">Lapsed subs stay live: 85% Starter / 90% Plus / 92% Label</span>
+            </div>
+            <div class="value-pill">
+              <span class="value-pill-title text-magenta">4 Pillars of Human Authorship</span>
+              <span class="value-pill-sub">AI-Hybrid friendly &amp; transparent credit framework</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PROOF & VALUES BAR -->
+    <section class="wrap-7xl section-band reveal">
+      <div class="proof-grid">
+        <div class="glass-card proof-card">
+          <div class="proof-stat text-cyan">450+</div>
+          <div class="proof-label">Global Distribution Platforms</div>
+          <p class="proof-sub">Worldwide DSP delivery reach</p>
+        </div>
+        <div class="glass-card proof-card">
+          <div class="proof-stat text-emerald">100%</div>
+          <div class="proof-label">Artist Royalties on Active Plans</div>
+          <p class="proof-sub">With Legacy Lock &amp; no takedowns on lapsed subs</p>
+        </div>
+        <div class="glass-card proof-card">
+          <div class="proof-stat text-gold">2%</div>
+          <div class="proof-label">Net Label Share Allocated to Extra Life</div>
+          <p class="proof-sub">For-profit LLC initiative (not a 501(c)(3))</p>
         </div>
       </div>
     </section>
   </main>
 
-  <hr class="spectrum-rule" aria-hidden="true">
-
+  <!-- 7. CLEAN 2027 LEGAL-READY FOOTER -->
   <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <a class="brand-lockup" href="/">
-            <img src="/assets/brand/lyfe-line-avatar.webp" alt="Team LYFE emblem" width="42" height="42">
-            <span class="brand-text">
-              <span class="brand-name">TEAM LYFE</span>
-              <span class="brand-sub">Productions LLC</span>
-            </span>
-          </a>
-          <p class="fine-note">
-            Independent music distribution, production services, gaming entertainment, and
-            charitable outreach operated by Team LYFE Productions LLC (Indiana, USA).
-          </p>
+    <div class="wrap-7xl footer-inner">
+      <div class="footer-row">
+        <div class="footer-brand">
+          <div class="footer-seal">
+            <img src="/assets/brand/team-lyfe-seal.webp" alt="Team LYFE Productions circular seal" width="48" height="48">
+          </div>
+          <div>
+            <div class="footer-company">Team <span class="text-gold">LYFE</span> Productions LLC</div>
+            <p class="footer-slogan">GIVE BACK &bull; GAME ON &bull; GIVE LIFE.</p>
+            <p class="footer-email">
+              Legal &amp; Support Email: <a href="mailto:dogma1235@gmail.com" class="text-cyan">dogma1235@gmail.com</a>
+            </p>
+          </div>
         </div>
 
-        <div>
-          <p class="footer-heading">Divisions</p>
-          <ul class="footer-links">
-            <li><a href="/lyfe-line/">LYFE-Line Distribution</a></li>
-            <li><a href="/productions">Productions &amp; Studio</a></li>
-            <li><a href="/artists">Artist Resources</a></li>
-            <li><a href="/playhouse">Playhouse Gaming</a></li>
-            <li><a href="/give-back">Give Back</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <p class="footer-heading">Company</p>
-          <ul class="footer-links">
-            <li><a href="/about">About Team LYFE</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="/privacy">Privacy Policy</a></li>
-            <li><a href="/terms">Terms of Service</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <p class="footer-heading">Portals</p>
-          <ul class="footer-links">
-            <li><a href="/lyfe-line/login">Artist Portal</a></li>
-            <li><a href="/lyfe-line/admin">Admin Console</a></li>
-            <li><a href="mailto:dogma1235@gmail.com">dogma1235@gmail.com</a></li>
-          </ul>
+        <div class="footer-links-col">
+          <nav class="footer-nav" aria-label="Footer">
+            <a href="#productions" class="nav-hover-gold">Productions</a>
+            <a href="#lyfe-line" class="nav-hover-cyan">LYFE-Line</a>
+            <a href="#playhouse" class="nav-hover-magenta">Playhouse</a>
+            <a href="#give-back" class="nav-hover-emerald">Give Back</a>
+          </nav>
+          <nav class="footer-utility-nav" aria-label="Company and portals">
+            <a href="/artists">Artists</a>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
+            <a href="/lyfe-line/login">Artist Portal</a>
+            <a href="/lyfe-line/admin">Admin</a>
+          </nav>
+          <div class="footer-legal-row">
+            <button type="button" class="modal-trigger" data-modal="privacyModal">Privacy Policy</button>
+            <span aria-hidden="true">&bull;</span>
+            <button type="button" class="modal-trigger" data-modal="termsModal">Terms of Service</button>
+          </div>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; <span id="copyrightYear">2027</span> Team LYFE Productions LLC. All rights reserved.</span>
-        <span class="footer-motto">GIVE BACK &bull; GAME ON &bull; GIVE LIFE &middot; MUSIC. PURPOSE. COMMUNITY. FOREVER.</span>
+        &copy; 2027 Team LYFE Productions LLC. All Rights Reserved.
       </div>
     </div>
   </footer>
 
-  <script type="module" src="/assets/js/site.js"></script>
+  <!-- INTERACTIVE MODAL: PRIVACY POLICY -->
+  <div id="privacyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="modal-panel modal-panel--cyan">
+      <div class="modal-head">
+        <div>
+          <p class="modal-eyebrow text-cyan">Effective Date: January 1, 2027</p>
+          <h3 id="privacyTitle" class="modal-title">LYFE-Line Privacy Policy</h3>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close modal">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p><strong class="text-white">Operator:</strong> Team LYFE Productions LLC (DBA LYFE-Line Music Distribution), organized in the State of Indiana.</p>
+        <p><strong class="text-white">Information We Collect:</strong> Account credentials, artist/label profile info, tax documentation (W-9/W-8BEN), payout details, submitted audio/artwork/metadata, AI-assisted authorship disclosures, and essential security logs.</p>
+        <p><strong class="text-white">No Sale of Personal Data:</strong> Team LYFE does not sell personal information to data brokers or share it for cross-context behavioral advertising.</p>
+        <p><strong class="text-white">Infrastructure Partners:</strong> Supabase (auth &amp; database), Cloudflare Workers &amp; R2 (hosting/storage/security), Google Fonts, Google Drive (encrypted disaster-recovery backups), and Stripe (optional payments).</p>
+        <p><strong class="text-white">Email-Only Privacy Requests:</strong> Contact <a href="mailto:dogma1235@gmail.com" class="text-cyan">dogma1235@gmail.com</a> with subject line <em>&ldquo;LYFE-Line Privacy Request.&rdquo;</em></p>
+      </div>
+      <div class="modal-foot">
+        <a href="/lyfe-line/privacy" class="text-cyan">Read the full Privacy Policy &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE MODAL: TERMS OF SERVICE -->
+  <div id="termsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+    <div class="modal-panel modal-panel--gold">
+      <div class="modal-head">
+        <div>
+          <p class="modal-eyebrow text-gold">Effective Date: January 1, 2027 &bull; Version 1.0</p>
+          <h3 id="termsTitle" class="modal-title">LYFE-Line Terms of Service</h3>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close modal">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p><strong class="text-white">Ownership &amp; License:</strong> Artists retain full ownership of their original music, recordings, lyrics, and artwork. Submitting content grants only a limited, non-exclusive worldwide distribution license.</p>
+        <p><strong class="text-white">Legacy Lock &amp; Lapsed Subscriptions:</strong> We do <em>not</em> take down releases solely for a lapsed subscription. Without Legacy Lock, post-cancellation splits are <strong class="text-white">85% Starter / 90% Plus / 92% Label</strong> (Team LYFE keeps 15% / 10% / 8%). A valid Legacy Lock removes label commission splits and keeps releases live.</p>
+        <p><strong class="text-white">AI-Hybrid Rules:</strong> Supports Traditional and AI-Hybrid creators under our Four Pillars of Human Authorship framework. AI-assisted/generated releases may be ineligible for YouTube Content ID and Meta Rights Manager.</p>
+        <p><strong class="text-white">Disputes (Section 17):</strong> Governed by the laws of the <strong class="text-white">State of Indiana</strong>. Disputes require mandatory <strong class="text-white">30-day informal negotiation</strong> (email <a href="mailto:dogma1235@gmail.com" class="text-gold">dogma1235@gmail.com</a>), followed by non-binding mediation, then binding individual arbitration with a <strong class="text-white">class-action and jury trial waiver</strong>.</p>
+        <p><strong class="text-white">Verification &amp; Set-Off:</strong> 72-hour response window for flagged rights inquiries; 12-month window for royalty statement objections; right of set-off for verified DSP fines, clawbacks, and up to a $50.00 USD administrative investigation fee per confirmed violation.</p>
+      </div>
+      <div class="modal-foot">
+        <a href="/lyfe-line/terms" class="text-gold">Read the full Terms of Service &rarr;</a>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
