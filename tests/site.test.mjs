@@ -232,6 +232,10 @@ test("business rules and copy compliance guards", () => {
   assert.ok(lyfeLine.includes("1099 / W-8BEN"));
   assert.match(lyfeLine, /Stripe checkout is intentionally\s+disabled/i);
   assert.match(lyfeLine, /Legacy Lock[\s\S]{0,40}not[\s\S]{0,50}active/i);
+  assert.doesNotMatch(lyfeLine, /Separate Programs/i);
+  assert.doesNotMatch(lyfeLine, /Neither Founding 20 nor Co-Lab/i);
+  assert.doesNotMatch(lyfeLine, /Founding 20 is a separate 20-seat/i);
+  assert.doesNotMatch(lyfeLine, /<h3>Founding 20<\/h3>/);
 
   // Give Back accuracy
   assert.ok(giveBack.includes("2% of net label share") || giveBack.includes("2% of that net label share"));
