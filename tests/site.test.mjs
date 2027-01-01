@@ -169,7 +169,9 @@ test("zero inline scripts/styles and zero broken local href/src references acros
     ...ROUTES.map((r) => r.route),
     "/lyfe-line/",
     "/lyfe-line/login",
-    "/lyfe-line/admin"
+    "/lyfe-line/admin",
+    "/lyfe-line/privacy",
+    "/lyfe-line/terms"
   ]);
 
   for (const file of htmlFiles) {
@@ -235,7 +237,8 @@ test("business rules and copy compliance guards", () => {
   assert.ok(giveBack.includes("$0 net label share"));
 
   // Corporate legal scope separation
-  assert.ok(privacy.includes("teamlyfe.net") && privacy.includes("artists.teamlyfe.net"));
+  assert.ok(privacy.includes("https://teamlyfe.net/lyfe-line/privacy"));
+  assert.ok(terms.includes("https://teamlyfe.net/lyfe-line/terms"));
   assert.ok(terms.includes("State of\n          Indiana") || /State of\s+Indiana/i.test(terms));
   assert.ok(/Legacy Lock.*not currently an active/i.test(terms));
 });
