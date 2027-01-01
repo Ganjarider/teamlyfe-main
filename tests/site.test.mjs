@@ -83,6 +83,27 @@ test("all 10 corporate routes return 200 with strict security headers and valid 
     assert.ok(html.includes('href="https://artists.teamlyfe.net"'), `${route} missing Artist Portal link`);
     assert.ok(html.includes('href="https://admin.teamlyfe.net"'), `${route} missing Admin Console link`);
     assert.ok(html.includes("GIVE BACK") && html.includes("GAME ON") && html.includes("GIVE LIFE"), `${route} missing company tagline`);
+    const navMatch = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/i);
+    assert.ok(navMatch, `${route} missing desktop-nav`);
+    const expectedNav = [
+      ["/", "Home"],
+      ["/lyfe-line", "LYFE-Line"],
+      ["/productions", "Productions"],
+      ["/artists", "Artists"],
+      ["/playhouse", "Playhouse"],
+      ["/give-back", "Give Back"],
+      ["/about", "About"],
+      ["/contact", "Contact"]
+    ];
+    for (const [href, label] of expectedNav) {
+      assert.ok(
+        navMatch[1].includes(`href="${href}"`) && navMatch[1].includes(`>${label}</a>`),
+        `${route} desktop-nav missing ${label} (${href})`
+      );
+    }
+    if (route === "/lyfe-line") {
+      assert.ok(html.includes('href="https://artists.teamlyfe.net/login.html"'), "/lyfe-line missing direct Artist Sign In link");
+    }
   }
 });
 

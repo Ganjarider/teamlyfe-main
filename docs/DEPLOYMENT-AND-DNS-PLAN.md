@@ -71,3 +71,34 @@ When approved, uncomment `routes` in `wrangler.jsonc`:
 
 - Detach `teamlyfe.net` and `www.teamlyfe.net` custom domains from `teamlyfe-main` (or roll back the Worker version via Cloudflare Dashboard → Workers & Pages → `teamlyfe-main` → Deployments).
 - Because `artists.teamlyfe.net` and `admin.teamlyfe.net` are never bound to `teamlyfe-main`, rolling back the corporate website cannot disrupt LYFE-Line operations.
+
+## 7. LYFE-Line Integration & Domain Architecture
+
+### Verified Routes in Existing `Ganjarider/lyfe-line`
+
+Inspected read-only from `/home/antigravity/lyfe-line` (`wrangler.jsonc`, `public/`, `src/index.js`):
+
+- **Public storefront & interest intake:** `/` (`public/index.html`, `POST /api/artist-interest`)
+- **Auth & onboarding:** `/login.html`, `/register.html`, `/forgot-password.html`, `/reset-password.html`, `/auth-callback.html`, `/onboarding.html`
+- **Authenticated portals:** `/artist.html`, `/admin.html`
+- **Worker APIs:** `/api/artist-interest`, `/api/admin-check`, `/api/artist-dashboard`, `/api/agreement-view-url`, `/api/admin-agreement-*`, `/api/release-*`, etc.
+
+### Why Subpath Mounting (`teamlyfe.net/lyfe-line/*`) Is NOT Recommended
+
+Mounting the existing `lyfe-line` Worker under the subpath `teamlyfe.net/lyfe-line/*` carries unnecessary operational risk because:
+
+1. `Ganjarider/lyfe-line` relies on **root-relative paths** throughout its HTML and JS (`/assets/css/*`, `/assets/js/*`, `/assets/brand/*`, `/api/*`, `/login.html`, `/auth-callback.html`, `/onboarding.html`).
+2. Serving it at `/lyfe-line/*` would break those root-relative asset and API requests, collide with `teamlyfe-main`'s own `/assets/*` and `/api/health`, and require risky rewrites to `lyfe-line` routing and Supabase Auth redirect URLs.
+
+### Recommended Safe Domain Architecture
+
+| Hostname / Route | Served By | Role |
+| --- | --- | --- |
+| `teamlyfe.net` & `www.teamlyfe.net` | `teamlyfe-main` (new) | Official corporate website |
+| `teamlyfe.net/lyfe-line` | `teamlyfe-main` (new) | Corporate LYFE-Line overview & safe handoff page |
+| `lyfe-line.teamlyfe.net` *(optional recommended subdomain)* | Existing `lyfe-line` Worker | Full LYFE-Line public storefront & interest intake (zero rewrites) |
+| `artists.teamlyfe.net` | Existing `lyfe-line` Worker | Artist Portal (`/login.html`, `/artist.html`, onboarding) |
+| `admin.teamlyfe.net` | Existing `lyfe-line` Worker | Admin Console (`/admin.html`) |
+
+This architecture preserves existing artist/admin authentication, Supabase integration, R2 storage, staging/production isolation, and Cloudflare Workers with **zero changes** required to `Ganjarider/lyfe-line`.
+
