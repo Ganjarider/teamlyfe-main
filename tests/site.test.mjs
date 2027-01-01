@@ -273,6 +273,18 @@ test("business rules and copy compliance guards", () => {
   assert.ok(terms.includes("https://teamlyfe.net/lyfe-line/terms"));
   assert.ok(terms.includes("State of\n          Indiana") || /State of\s+Indiana/i.test(terms));
   assert.ok(/Legacy Lock.*not currently an active/i.test(terms));
+
+  // Legacy Lock availability & non-requirement compliance across corporate site
+  const home = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+  assert.doesNotMatch(home, /Legacy Lock<\/strong>\s+protection/i);
+  assert.match(home, /fully usable without Legacy Lock/i);
+  assert.match(home, /not currently available or activated/i);
+  assert.match(home, /formal reconciliation and owner authorization/i);
+  assert.match(lyfeLine, /fully usable without\s+<em>Legacy Lock<\/em>/i);
+  assert.match(lyfeLine, /not currently available or\s+active/i);
+  assert.match(lyfeLine, /formal reconciliation and owner authorization/i);
+  assert.match(terms, /not available or activated/i);
+  assert.match(terms, /formal reconciliation and\s+owner authorization/i);
 });
 
 test("wrangler.jsonc is completely isolated from LYFE-Line bindings and custom domains stay commented", () => {
