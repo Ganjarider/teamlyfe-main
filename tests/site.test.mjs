@@ -228,6 +228,8 @@ test("business rules and copy compliance guards", () => {
   assert.ok(lyfeLine.includes("$0 net label share"));
   assert.ok(lyfeLine.includes("$30 per track"));
   assert.match(lyfeLine, /10%[\s\S]{0,15}90% Artist Share/i);
+  assert.match(allHtml, /MUSIC\. PURPOSE\. COMMUNITY\. FOREVER\./);
+  assert.ok(lyfeLine.includes("1099 / W-8BEN"));
   assert.match(lyfeLine, /Stripe checkout is intentionally\s+disabled/i);
   assert.match(lyfeLine, /Legacy Lock[\s\S]{0,40}not[\s\S]{0,50}active/i);
 
