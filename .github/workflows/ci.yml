@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, feat/unify-lyfe-line-prefix]
+  push:
+    branches: [main, feat/unify-lyfe-line-prefix]
+
+jobs:
+  verify:
+    name: Syntax, Unit Tests, CSP & Business Rule Guards
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: JavaScript syntax checks
+        run: npm run check
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Copy and strict-CSP HTML guard
+        run: |
+          ! grep -rnE '70 */ *30|South Bend|GIVE GAME ON|guaranteed delivery|<style\b|\bstyle=' public/

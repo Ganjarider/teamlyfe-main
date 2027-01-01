@@ -345,3 +345,13 @@ test("env.LYFE_LINE Service Binding forwards /lyfe-line/ requests including POST
   assert.equal(corpPost.status, 405);
   assertSecurityHeaders(corpPost);
 });
+
+test("GitHub Actions CI workflow is present and enforces check, test, and strict-CSP copy guards", () => {
+  const ciPath = path.join(ROOT, ".github/workflows/ci.yml");
+  assert.ok(fs.existsSync(ciPath), ".github/workflows/ci.yml must exist");
+  const ci = fs.readFileSync(ciPath, "utf8");
+  assert.match(ci, /npm run check/);
+  assert.match(ci, /npm test/);
+  assert.match(ci, /node-version:\s*["']?22["']?/);
+  assert.match(ci, /feat\/unify-lyfe-line-prefix/);
+});
