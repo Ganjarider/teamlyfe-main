@@ -80,14 +80,14 @@ test("all 10 corporate routes return 200 with strict security headers and valid 
     assert.match(html, new RegExp(`<link rel="canonical" href="https://teamlyfe\\.net${route === "/" ? "/" : route}">`, "i"), `${route} canonical mismatch`);
     const h1Count = (html.match(/<h1[\s>]/gi) || []).length;
     assert.equal(h1Count, 1, `${route} must have exactly one <h1>, got ${h1Count}`);
-    assert.ok(html.includes('href="https://artists.teamlyfe.net"'), `${route} missing Artist Portal link`);
-    assert.ok(html.includes('href="https://admin.teamlyfe.net"'), `${route} missing Admin Console link`);
+    assert.ok(html.includes('href="/lyfe-line/login"'), `${route} missing Artist Portal link`);
+    assert.ok(html.includes('href="/lyfe-line/admin"'), `${route} missing Admin Console link`);
     assert.ok(html.includes("GIVE BACK") && html.includes("GAME ON") && html.includes("GIVE LIFE"), `${route} missing company tagline`);
     const navMatch = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/i);
     assert.ok(navMatch, `${route} missing desktop-nav`);
     const expectedNav = [
       ["/", "Home"],
-      ["/lyfe-line", "LYFE-Line"],
+      ["/lyfe-line/", "LYFE-Line"],
       ["/productions", "Productions"],
       ["/artists", "Artists"],
       ["/playhouse", "Playhouse"],
@@ -102,7 +102,7 @@ test("all 10 corporate routes return 200 with strict security headers and valid 
       );
     }
     if (route === "/lyfe-line") {
-      assert.ok(html.includes('href="https://artists.teamlyfe.net/login.html"'), "/lyfe-line missing direct Artist Sign In link");
+      assert.ok(html.includes('href="/lyfe-line/login"'), "/lyfe-line missing direct Artist Sign In link");
     }
   }
 });
@@ -165,7 +165,12 @@ test("/api/health, /robots.txt, /sitemap.xml, branded 404, and 405 enforcement",
 
 test("zero inline scripts/styles and zero broken local href/src references across all HTML pages", () => {
   const htmlFiles = [...ROUTES.map((r) => r.file), "404.html"];
-  const knownRoutes = new Set(ROUTES.map((r) => r.route));
+  const knownRoutes = new Set([
+    ...ROUTES.map((r) => r.route),
+    "/lyfe-line/",
+    "/lyfe-line/login",
+    "/lyfe-line/admin"
+  ]);
 
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(PUBLIC_DIR, file), "utf8");
@@ -242,4 +247,54 @@ test("wrangler.jsonc is completely isolated from LYFE-Line bindings and custom d
   assert.doesNotMatch(raw, /supabase|r2_buckets|d1_databases|kv_namespaces|STRIPE/i);
   // Active routes must remain commented out until owner approval
   assert.doesNotMatch(raw, /^\s*"routes"\s*:/m);
+});
+
+test("env.LYFE_LINE Service Binding forwards /lyfe-line/ requests including POST while preserving corporate routes", async () => {
+  const forwarded = [];
+  const env = {
+    ...createMockEnv(),
+    LYFE_LINE: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        forwarded.push({ method: req.method, path: u.pathname + u.search });
+        return new Response(`proxied:${req.method}:${u.pathname}`, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "X-Proxied-By": "lyfe-line-mock"
+          }
+        });
+      }
+    }
+  };
+
+  const bareRes = await worker.fetch(new Request("https://teamlyfe.net/lyfe-line?src=nav"), env);
+  assert.equal(bareRes.status, 301);
+  assert.equal(bareRes.headers.get("Location"), "https://teamlyfe.net/lyfe-line/?src=nav");
+  assert.equal(forwarded.length, 0);
+
+  const homeRes = await worker.fetch(new Request("https://teamlyfe.net/lyfe-line/"), env);
+  assert.equal(homeRes.status, 200);
+  assert.equal(await homeRes.text(), "proxied:GET:/lyfe-line/");
+  assert.equal(homeRes.headers.get("X-Proxied-By"), "lyfe-line-mock");
+
+  const loginRes = await worker.fetch(new Request("https://teamlyfe.net/lyfe-line/login"), env);
+  assert.equal(loginRes.status, 200);
+  assert.equal(await loginRes.text(), "proxied:GET:/lyfe-line/login");
+
+  const postRes = await worker.fetch(
+    new Request("https://teamlyfe.net/lyfe-line/api/artist-interest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ test: true })
+    }),
+    env
+  );
+  assert.equal(postRes.status, 200);
+  assert.equal(await postRes.text(), "proxied:POST:/lyfe-line/api/artist-interest");
+
+  // Non-/lyfe-line routes remain strictly corporate (405 on POST, strict CSP)
+  const corpPost = await worker.fetch(new Request("https://teamlyfe.net/about", { method: "POST" }), env);
+  assert.equal(corpPost.status, 405);
+  assertSecurityHeaders(corpPost);
 });

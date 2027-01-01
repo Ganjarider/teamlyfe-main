@@ -5,7 +5,8 @@ function initActiveNav() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   const links = document.querySelectorAll("a[data-nav-route]");
   links.forEach((link) => {
-    const route = link.getAttribute("data-nav-route");
+    const rawRoute = link.getAttribute("data-nav-route") || "";
+    const route = rawRoute.replace(/\/+$/, "") || "/";
     if (route === path) {
       link.classList.add("is-active");
       link.setAttribute("aria-current", "page");

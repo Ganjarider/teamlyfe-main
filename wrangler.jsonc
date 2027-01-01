@@ -19,10 +19,31 @@
     "SITE_ORIGIN": "https://teamlyfe.net",
     "ARTIST_PORTAL_URL": "https://artists.teamlyfe.net",
     "ADMIN_PORTAL_URL": "https://admin.teamlyfe.net"
-  }
-  // Custom domains — DO NOT ACTIVATE until explicit owner approval:
+  },
+  // Production unified Service Binding — DO NOT ACTIVATE until separate production approval:
+  // "services": [
+  //   { "binding": "LYFE_LINE", "service": "lyfe-line" }
+  // ],
+  // Custom domains — managed independently via Cloudflare Workers Custom Domains:
   // "routes": [
   //   { "pattern": "teamlyfe.net", "custom_domain": true },
   //   { "pattern": "www.teamlyfe.net", "custom_domain": true }
   // ]
+  "env": {
+    "staging": {
+      "name": "teamlyfe-main-staging",
+      "workers_dev": true,
+      "services": [
+        {
+          "binding": "LYFE_LINE",
+          "service": "lyfe-line-staging"
+        }
+      ],
+      "vars": {
+        "SITE_ORIGIN": "https://teamlyfe-main-staging.dogma1235.workers.dev",
+        "ARTIST_PORTAL_URL": "/lyfe-line/login",
+        "ADMIN_PORTAL_URL": "/lyfe-line/admin"
+      }
+    }
+  }
 }
