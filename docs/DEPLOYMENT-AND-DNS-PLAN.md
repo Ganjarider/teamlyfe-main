@@ -1,104 +1,94 @@
 # Deployment & DNS Plan — `teamlyfe-main` (`teamlyfe.net`)
 
-> **Status: PROPOSED ONLY — DO NOT EXECUTE WITHOUT EXPLICIT OWNER APPROVAL.**
-> Nothing in this plan alters the existing `lyfe-line` production Worker, `lyfe-line-staging` Worker, Supabase projects, R2 buckets, secrets, or current DNS records until approved.
+> **Status: RELEASE CANDIDATE (DRAFT PR #1) — COORDINATED CUTOVER REQUIRES `Ganjarider/lyfe-line` PR #50 FIRST.**
+> Do not deploy `teamlyfe-main` with the updated `LYFE_LINE` service binding until `lyfe-line` PR #50 is merged and live in production.
 
 ## 1. Cost & Services Required
 
-- **Zero paid add-ons required.** Static assets served through a single free-tier Cloudflare Worker (`teamlyfe-main`) using the `ASSETS` binding.
-- No database, no R2 bucket, no KV/D1/Durable Objects, no Stripe billing, no third-party form backend.
+- **Zero paid add-ons required.** Static assets served from `./public` via the `ASSETS` binding on Cloudflare Worker `teamlyfe-main`.
+- **Zero data bindings or secrets** in `teamlyfe-main`: no database, no R2 bucket, no KV/D1/Durable Objects, no Stripe billing, no third-party form backend.
+- **Public contact address:** `dogma1235@gmail.com` across all public pages and the `mailto:` draft composer until corporate email MX records are configured on `teamlyfe.net`.
 
-## 2. Independent GitHub Repository (Pending Approval)
+## 2. Repository & Deployment Configuration
 
-- Proposed repo: `Ganjarider/teamlyfe-main` (separate from `Ganjarider/lyfe-line`)
-- Default branch: `main`
-- Recommended Cloudflare Workers Builds connection (optional): deploy `teamlyfe-main` from `Ganjarider/teamlyfe-main` branch `main` only.
+- **Repository:** `Ganjarider/teamlyfe-main` (public, default branch `main`, feature branch `feat/unify-lyfe-line-prefix`)
+- **CI:** `.github/workflows/ci.yml` (`npm run check`, `npm test`, Node 22)
+- **Production deployment trigger:** Manual (`npx wrangler deploy` — **no** Workers Builds auto-deploy configured on `main`).
+- **Staging Worker:** `teamlyfe-main-staging` (`https://teamlyfe-main-staging.dogma1235.workers.dev`) deployed via `npx wrangler deploy --env staging`.
 
-## 3. Cloudflare Worker Configuration
+## 3. Cloudflare Worker Configuration (`wrangler.jsonc`)
 
 File: [`wrangler.jsonc`](../wrangler.jsonc)
 
-- **Worker name:** `teamlyfe-main`
+- **Worker name:** `teamlyfe-main` (staging: `teamlyfe-main-staging`)
 - **Entrypoint:** `src/index.js`
 - **Assets directory:** `./public` (`binding: "ASSETS"`, `run_worker_first: true`, `not_found_handling: "404-page"`)
-- **Non-secret vars:**
-  - `SITE_ORIGIN`: `https://teamlyfe.net`
-  - `ARTIST_PORTAL_URL`: `https://artists.teamlyfe.net`
-  - `ADMIN_PORTAL_URL`: `https://admin.teamlyfe.net`
+- **Service Binding:**
+  - Production: `env.LYFE_LINE` → Worker `lyfe-line`
+  - Staging: `env.LYFE_LINE` → Worker `lyfe-line-staging`
+- **Non-secret vars (production):**
+  - `SITE_ORIGIN`: `"https://teamlyfe.net"`
+  - `ARTIST_PORTAL_URL`: `"https://teamlyfe.net/lyfe-line/login"`
+  - `ADMIN_PORTAL_URL`: `"https://teamlyfe.net/lyfe-line/admin"`
 - **Secrets required:** None
 
-Dry-run check (already safe to execute):
+Dry-run & deploy commands:
 
 ```bash
+# Verification (safe anytime)
 npx wrangler deploy --dry-run
-```
+npx wrangler deploy --env staging --dry-run
 
-Approved deployment command (owner approval required):
+# Staging deploy
+npx wrangler deploy --env staging
 
-```bash
+# Production deploy (ONLY AFTER PR #50 is merged & deployed to `lyfe-line`)
 npx wrangler deploy
 ```
 
-## 4. Custom Domains & DNS Isolation
+## 4. Custom Domains & DNS Architecture
 
-When approved, uncomment `routes` in `wrangler.jsonc`:
+Custom domains are managed independently in Cloudflare Workers Custom Domains (`routes` remain intentionally commented out in `wrangler.jsonc`):
 
-```jsonc
-"routes": [
-  { "pattern": "teamlyfe.net", "custom_domain": true },
-  { "pattern": "www.teamlyfe.net", "custom_domain": true }
-]
-```
-
-| Hostname | Target / Owner | Action |
+| Hostname / Route | Target / Worker | Role |
 | --- | --- | --- |
-| `teamlyfe.net` | Cloudflare Worker `teamlyfe-main` (Custom Domain) | Add after owner approval (Cloudflare auto-manages apex proxied AAAA/DNS record) |
-| `www.teamlyfe.net` | Cloudflare Worker `teamlyfe-main` (Custom Domain) | Add after owner approval (optionally redirect `www` → apex via Cloudflare Redirect Rule) |
-| `artists.teamlyfe.net` | Existing LYFE-Line application | **DO NOT MODIFY** — reserved for Artist Portal |
-| `admin.teamlyfe.net` | Existing LYFE-Line application | **DO NOT MODIFY** — reserved for Admin Console |
-| All existing MX / TXT / SPF / DKIM records | Email / domain verification | **DO NOT MODIFY** |
+| `teamlyfe.net` | `teamlyfe-main` (Custom Domain) | Corporate website + `/lyfe-line/*` proxy via `env.LYFE_LINE` |
+| `www.teamlyfe.net` | `teamlyfe-main` (Custom Domain) | Corporate website alias / redirect |
+| `teamlyfe.net/lyfe-line` | `teamlyfe-main` (`301` → `/lyfe-line/`) | Canonical redirect to unified LYFE-Line storefront |
+| `teamlyfe.net/lyfe-line/*` | `lyfe-line` (via `env.LYFE_LINE`) | Unified distribution storefront, legal pages, auth, portals & `/api/*` |
+| `lyfe-line.teamlyfe.net` | `lyfe-line` Worker | Direct standalone LYFE-Line host (preserved for Auth callback compatibility & rollback) |
+| All MX / TXT / SPF / DKIM records | DNS / future corporate email | **DO NOT MODIFY** during this release |
 
-## 5. Pre-Cutover Checklist
+## 5. Coordinated Release Order
 
-1. Confirm `teamlyfe.net` zone is active in Cloudflare DNS.
-2. Snapshot/export existing DNS records before adding custom domains.
-3. Deploy `teamlyfe-main` to `*.workers.dev` first and run smoke checks against `/`, `/lyfe-line`, `/api/health`, `/robots.txt`, `/sitemap.xml`, and an unknown route (`/does-not-exist` → `404`).
-4. Attach `teamlyfe.net` and `www.teamlyfe.net` custom domains in Cloudflare.
-5. Verify HTTPS certificate issuance, HSTS header, canonical redirects (`.html` and trailing slashes → `301`), and both portal links (`https://artists.teamlyfe.net`, `https://admin.teamlyfe.net`).
-6. Confirm existing `lyfe-line` and `lyfe-line-staging` Worker versions remain unchanged.
+1. **Pre-merge gate (owner):** Disconnect Git integration on legacy Cloudflare Pages project `lyfe-line` (without deleting the project) so merging `main` does not publish repo source files to `lyfe-line.pages.dev`.
+2. **Merge & deploy `Ganjarider/lyfe-line` PR #50 → `main` first.**
+   - Cloudflare Workers Builds auto-deploys production Worker `lyfe-line` on push to `main`.
+   - Confirm `https://lyfe-line.teamlyfe.net/api/health`, `/api/public-config`, `/api/subscription-plans`, and `POST /api/webhooks/stripe` (`503 WEBHOOK_DISABLED`).
+3. **Merge `Ganjarider/teamlyfe-main` PR #1 → `main` second.**
+   - Run `npx wrangler deploy` for `teamlyfe-main` (with explicit owner approval).
+4. **Post-cutover verification:**
+   - Verify `https://teamlyfe.net/`, `/api/health`, `/sitemap.xml`, `/robots.txt`, and `https://teamlyfe.net/nope` (`404`).
+   - Verify `https://teamlyfe.net/lyfe-line` (`301` → `/lyfe-line/`), `/lyfe-line/`, `/lyfe-line/login`, `/lyfe-line/register`, `/lyfe-line/forgot-password`, `/lyfe-line/privacy`, `/lyfe-line/terms`, `/lyfe-line/admin`, and `/lyfe-line/api/health`.
+   - Verify source files (`/package.json`, `/src/index.js`, `/wrangler.jsonc`, `/lyfe-line/package.json`, `/lyfe-line/src/index.js`) return `404`.
+   - Confirm `teamlyfe.net` and `lyfe-line.teamlyfe.net` retain valid HTTPS, HSTS, and CSP headers.
 
 ## 6. Rollback Plan
 
-- Detach `teamlyfe.net` and `www.teamlyfe.net` custom domains from `teamlyfe-main` (or roll back the Worker version via Cloudflare Dashboard → Workers & Pages → `teamlyfe-main` → Deployments).
-- Because `artists.teamlyfe.net` and `admin.teamlyfe.net` are never bound to `teamlyfe-main`, rolling back the corporate website cannot disrupt LYFE-Line operations.
+- **Current untouched production baseline (rollback targets):**
+  - `teamlyfe-main`: **`7d3d0601-ce95-4147-b177-86ee3513e4ab`** (`2027-01-01T09:52:18Z`)
+  - `lyfe-line`: **`5ba15cd3-0eb8-4e4f-afb0-0484c2ab71d7`** (`2027-01-01T10:44:41Z`)
+- **Immediate rollback commands (Cloudflare Wrangler / Dashboard):**
+  ```bash
+  # Roll back teamlyfe-main first (restores pre-service-binding corporate site)
+  npx wrangler rollback 7d3d0601-ce95-4147-b177-86ee3513e4ab --name teamlyfe-main
 
-## 7. LYFE-Line Integration & Domain Architecture
+  # Roll back lyfe-line if needed
+  npx wrangler rollback 5ba15cd3-0eb8-4e4f-afb0-0484c2ab71d7 --name lyfe-line
+  ```
+- Rolling back `teamlyfe-main` leaves `lyfe-line.teamlyfe.net`, Supabase, and R2 untouched.
 
-### Verified Routes in Existing `Ganjarider/lyfe-line`
+## 7. Unified `/lyfe-line/*` Architecture Notes
 
-Inspected read-only from `/home/antigravity/lyfe-line` (`wrangler.jsonc`, `public/`, `src/index.js`):
-
-- **Public storefront & interest intake:** `/` (`public/index.html`, `POST /api/artist-interest`)
-- **Auth & onboarding:** `/login.html`, `/register.html`, `/forgot-password.html`, `/reset-password.html`, `/auth-callback.html`, `/onboarding.html`
-- **Authenticated portals:** `/artist.html`, `/admin.html`
-- **Worker APIs:** `/api/artist-interest`, `/api/admin-check`, `/api/artist-dashboard`, `/api/agreement-view-url`, `/api/admin-agreement-*`, `/api/release-*`, etc.
-
-### Why Subpath Mounting (`teamlyfe.net/lyfe-line/*`) Is NOT Recommended
-
-Mounting the existing `lyfe-line` Worker under the subpath `teamlyfe.net/lyfe-line/*` carries unnecessary operational risk because:
-
-1. `Ganjarider/lyfe-line` relies on **root-relative paths** throughout its HTML and JS (`/assets/css/*`, `/assets/js/*`, `/assets/brand/*`, `/api/*`, `/login.html`, `/auth-callback.html`, `/onboarding.html`).
-2. Serving it at `/lyfe-line/*` would break those root-relative asset and API requests, collide with `teamlyfe-main`'s own `/assets/*` and `/api/health`, and require risky rewrites to `lyfe-line` routing and Supabase Auth redirect URLs.
-
-### Recommended Safe Domain Architecture
-
-| Hostname / Route | Served By | Role |
-| --- | --- | --- |
-| `teamlyfe.net` & `www.teamlyfe.net` | `teamlyfe-main` (new) | Official corporate website |
-| `teamlyfe.net/lyfe-line` | `teamlyfe-main` (new) | Corporate LYFE-Line overview & safe handoff page |
-| `lyfe-line.teamlyfe.net` *(optional recommended subdomain)* | Existing `lyfe-line` Worker | Full LYFE-Line public storefront & interest intake (zero rewrites) |
-| `artists.teamlyfe.net` | Existing `lyfe-line` Worker | Artist Portal (`/login.html`, `/artist.html`, onboarding) |
-| `admin.teamlyfe.net` | Existing `lyfe-line` Worker | Admin Console (`/admin.html`) |
-
-This architecture preserves existing artist/admin authentication, Supabase integration, R2 storage, staging/production isolation, and Cloudflare Workers with **zero changes** required to `Ganjarider/lyfe-line`.
+`Ganjarider/lyfe-line` supports mounted `/lyfe-line/*` subpath hosting via its Worker-side path rewriting and `public/assets/js/app-base.js`, allowing `teamlyfe-main` to proxy `/lyfe-line/*` seamlessly over Cloudflare's internal zero-egress Service Binding (`env.LYFE_LINE`) while keeping `teamlyfe-main` and `lyfe-line` strictly isolated across repositories, deployments, secrets, and data bindings. Production Supabase Auth `uri_allow_list` already preserves all 3 standalone callback URLs and includes all 5 unified `https://teamlyfe.net/lyfe-line/*` callback URLs.
 
