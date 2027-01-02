@@ -17,8 +17,8 @@
   },
   "vars": {
     "SITE_ORIGIN": "https://teamlyfe.net",
-    "ARTIST_PORTAL_URL": "https://artists.teamlyfe.net",
-    "ADMIN_PORTAL_URL": "https://admin.teamlyfe.net"
+    "ARTIST_PORTAL_URL": "https://teamlyfe.net/lyfe-line/login",
+    "ADMIN_PORTAL_URL": "https://teamlyfe.net/lyfe-line/admin"
   },
   "services": [
     {

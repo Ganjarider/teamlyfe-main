@@ -300,6 +300,8 @@ test("wrangler.jsonc configures production and staging LYFE_LINE service binding
   const parsed = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, ""));
   assert.deepEqual(parsed.services, [{ binding: "LYFE_LINE", service: "lyfe-line" }]);
   assert.deepEqual(parsed.env?.staging?.services, [{ binding: "LYFE_LINE", service: "lyfe-line-staging" }]);
+  assert.equal(parsed.vars?.ARTIST_PORTAL_URL, "https://teamlyfe.net/lyfe-line/login");
+  assert.equal(parsed.vars?.ADMIN_PORTAL_URL, "https://teamlyfe.net/lyfe-line/admin");
 });
 
 test("env.LYFE_LINE Service Binding forwards /lyfe-line/ requests including auth, legal, portals, health, and POST while preserving corporate routes", async () => {
