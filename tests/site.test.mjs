@@ -372,7 +372,7 @@ test("GitHub Actions CI workflow is present and enforces check, test, and strict
   assert.match(ci, /feat\/unify-lyfe-line-prefix/);
 });
 
-test("public pages use portal paths and approved contact mailboxes (no dead portal hosts)", async () => {
+test("public pages use portal paths and the owner-approved contact mailbox (no dead portal hosts)", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), "..", "public");
@@ -381,14 +381,14 @@ test("public pages use portal paths and approved contact mailboxes (no dead port
     const html = fs.readFileSync(path.join(dir, f), "utf8");
     assert.doesNotMatch(html, /artists\.teamlyfe\.net|admin\.teamlyfe\.net/, `${f} references a dead portal host`);
   }
-  for (const f of files.filter((n) => !["privacy.html", "terms.html", "index.html"].includes(n))) {
+  for (const f of files) {
     const html = fs.readFileSync(path.join(dir, f), "utf8");
-    assert.doesNotMatch(html, /dogma1235@gmail\.com/, `${f} exposes the personal mailbox`);
+    assert.doesNotMatch(html, /(?:info|artists)@teamlyfe\.net/, `${f} advertises a corporate mailbox that is not active yet`);
   }
   const js = fs.readFileSync(path.join(dir, "assets/js/site.js"), "utf8");
-  assert.match(js, /info@teamlyfe\.net/);
-  assert.match(js, /artists@teamlyfe\.net/);
-  assert.doesNotMatch(js, /dogma1235@gmail\.com/);
+  assert.match(js, /mailto:\$\{to\}/);
+  assert.match(js, /const to = "dogma1235@gmail\.com"/);
+  assert.doesNotMatch(js, /teamlyfe\.net"/);
   const sm = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
   assert.ok(sm.includes("https://teamlyfe.net/lyfe-line/privacy") && sm.includes("https://teamlyfe.net/lyfe-line/terms"));
 });
