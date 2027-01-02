@@ -168,7 +168,8 @@ test("/api/health, /robots.txt, /sitemap.xml, branded 404, and 405 enforcement",
   assert.equal(sitemapRes.status, 200);
   const sitemap = await sitemapRes.text();
   for (const { route } of ROUTES) {
-    assert.ok(sitemap.includes(`<loc>https://teamlyfe.net${route}</loc>`), `sitemap missing ${route}`);
+    const expected = route === "/lyfe-line" ? "/lyfe-line/" : route;
+    assert.ok(sitemap.includes(`<loc>https://teamlyfe.net${expected}</loc>`), `sitemap missing ${expected}`);
   }
 
   const notFoundRes = await worker.fetch(new Request("https://teamlyfe.net/no-such-page"), env);
@@ -251,6 +252,9 @@ test("business rules and copy compliance guards", () => {
     assert.ok(lyfeLine.includes(price), `Missing approved price ${price}`);
   }
   assert.ok(lyfeLine.includes("100% Artist Share / 0% Team LYFE"));
+  assert.ok(lyfeLine.includes("85% Artist / 15% Team LYFE"));
+  assert.ok(lyfeLine.includes("90% Artist / 10% Team LYFE"));
+  assert.ok(lyfeLine.includes("92% Artist / 8% Team LYFE"));
   assert.ok(lyfeLine.includes("$0 net label share"));
   assert.ok(lyfeLine.includes("$30 per track"));
   assert.match(lyfeLine, /10%[\s\S]{0,15}90% Artist Share/i);
