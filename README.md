@@ -13,8 +13,8 @@ This repository is strictly separate from `Ganjarider/lyfe-line` and does **not*
 
 Operational portals remain on their dedicated subdomains:
 
-- Artist Portal: `https://artists.teamlyfe.net`
-- Admin Console: `https://admin.teamlyfe.net`
+- Artist Portal: `https://teamlyfe.net/lyfe-line/login`
+- Admin Console: `https://teamlyfe.net/lyfe-line/admin`
 
 ## Routes
 

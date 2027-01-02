@@ -115,9 +115,11 @@ function initContactComposer() {
     const body = encodeURIComponent(
       `Name: ${name}\nReply-To: ${email}\nDivision / Topic: ${topic}\n\n${message}`
     );
-    window.location.href = `mailto:dogma1235@gmail.com?subject=${subject}&body=${body}`;
+    const artistTopics = ["LYFE-Line Music Distribution", "Founding 20 / Annual Plan Info", "Co-Lab Partnership", "Signal Flare / Tune-Up Through LYFE"];
+    const to = artistTopics.includes(topic) ? "artists@teamlyfe.net" : "info@teamlyfe.net";
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     setStatus(
-      "Your email app has been opened with a pre-filled draft to dogma1235@gmail.com. No data is stored on this website.",
+      `Your email app has been opened with a pre-filled draft to ${to}. No data is stored on this website.`,
       "success"
     );
   });

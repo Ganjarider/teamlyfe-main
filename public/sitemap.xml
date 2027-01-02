@@ -10,4 +10,6 @@
   <url><loc>https://teamlyfe.net/contact</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://teamlyfe.net/privacy</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://teamlyfe.net/terms</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://teamlyfe.net/lyfe-line/privacy</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://teamlyfe.net/lyfe-line/terms</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
 </urlset>
