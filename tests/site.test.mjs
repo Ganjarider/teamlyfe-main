@@ -291,16 +291,18 @@ test("business rules and copy compliance guards", () => {
   assert.match(terms, /formal reconciliation and\s+owner authorization/i);
 });
 
-test("wrangler.jsonc is completely isolated from LYFE-Line bindings and custom domains stay commented", () => {
+test("wrangler.jsonc configures production and staging LYFE_LINE service bindings without direct data bindings or active routes", () => {
   const raw = fs.readFileSync(path.join(ROOT, "wrangler.jsonc"), "utf8");
   assert.match(raw, /"name"\s*:\s*"teamlyfe-main"/);
-  assert.doesNotMatch(raw, /"name"\s*:\s*"lyfe-line/);
   assert.doesNotMatch(raw, /supabase|r2_buckets|d1_databases|kv_namespaces|STRIPE/i);
-  // Active routes must remain commented out until owner approval
+  // Active routes must remain commented out (custom domains managed independently)
   assert.doesNotMatch(raw, /^\s*"routes"\s*:/m);
+  const parsed = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, ""));
+  assert.deepEqual(parsed.services, [{ binding: "LYFE_LINE", service: "lyfe-line" }]);
+  assert.deepEqual(parsed.env?.staging?.services, [{ binding: "LYFE_LINE", service: "lyfe-line-staging" }]);
 });
 
-test("env.LYFE_LINE Service Binding forwards /lyfe-line/ requests including POST while preserving corporate routes", async () => {
+test("env.LYFE_LINE Service Binding forwards /lyfe-line/ requests including auth, legal, portals, health, and POST while preserving corporate routes", async () => {
   const forwarded = [];
   const env = {
     ...createMockEnv(),
@@ -324,14 +326,22 @@ test("env.LYFE_LINE Service Binding forwards /lyfe-line/ requests including POST
   assert.equal(bareRes.headers.get("Location"), "https://teamlyfe.net/lyfe-line/?src=nav");
   assert.equal(forwarded.length, 0);
 
-  const homeRes = await worker.fetch(new Request("https://teamlyfe.net/lyfe-line/"), env);
-  assert.equal(homeRes.status, 200);
-  assert.equal(await homeRes.text(), "proxied:GET:/lyfe-line/");
-  assert.equal(homeRes.headers.get("X-Proxied-By"), "lyfe-line-mock");
-
-  const loginRes = await worker.fetch(new Request("https://teamlyfe.net/lyfe-line/login"), env);
-  assert.equal(loginRes.status, 200);
-  assert.equal(await loginRes.text(), "proxied:GET:/lyfe-line/login");
+  for (const p of [
+    "/lyfe-line/",
+    "/lyfe-line/login",
+    "/lyfe-line/register",
+    "/lyfe-line/forgot-password",
+    "/lyfe-line/privacy",
+    "/lyfe-line/terms",
+    "/lyfe-line/artist",
+    "/lyfe-line/admin",
+    "/lyfe-line/api/health"
+  ]) {
+    const res = await worker.fetch(new Request(`https://teamlyfe.net${p}`), env);
+    assert.equal(res.status, 200, `Expected 200 for ${p}`);
+    assert.equal(await res.text(), `proxied:GET:${p}`);
+    assert.equal(res.headers.get("X-Proxied-By"), "lyfe-line-mock");
+  }
 
   const postRes = await worker.fetch(
     new Request("https://teamlyfe.net/lyfe-line/api/artist-interest", {

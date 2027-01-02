@@ -20,10 +20,12 @@
     "ARTIST_PORTAL_URL": "https://artists.teamlyfe.net",
     "ADMIN_PORTAL_URL": "https://admin.teamlyfe.net"
   },
-  // Production unified Service Binding — DO NOT ACTIVATE until separate production approval:
-  // "services": [
-  //   { "binding": "LYFE_LINE", "service": "lyfe-line" }
-  // ],
+  "services": [
+    {
+      "binding": "LYFE_LINE",
+      "service": "lyfe-line"
+    }
+  ],
   // Custom domains — managed independently via Cloudflare Workers Custom Domains:
   // "routes": [
   //   { "pattern": "teamlyfe.net", "custom_domain": true },
