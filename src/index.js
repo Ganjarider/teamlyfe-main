@@ -74,6 +74,18 @@ export default {
     const isHttps = url.protocol === "https:";
     const method = request.method.toUpperCase();
 
+    // When bound via Cloudflare Service Binding, proxy /lyfe-line/ directly to the
+    // existing LYFE-Line Worker (preserving methods, streaming bodies, headers, and CSP).
+    if (env?.LYFE_LINE && (url.pathname === "/lyfe-line" || url.pathname.startsWith("/lyfe-line/"))) {
+      if (url.pathname === "/lyfe-line" && (method === "GET" || method === "HEAD")) {
+        return applySecurityHeaders(
+          Response.redirect(new URL(`/lyfe-line/${url.search}`, url.origin).toString(), 301),
+          isHttps
+        );
+      }
+      return env.LYFE_LINE.fetch(request);
+    }
+
     if (url.pathname === "/api/health") {
       if (method !== "GET" && method !== "HEAD") {
         return applySecurityHeaders(

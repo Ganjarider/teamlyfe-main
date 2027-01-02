@@ -5,7 +5,8 @@ function initActiveNav() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   const links = document.querySelectorAll("a[data-nav-route]");
   links.forEach((link) => {
-    const route = link.getAttribute("data-nav-route");
+    const rawRoute = link.getAttribute("data-nav-route") || "";
+    const route = rawRoute.replace(/\/+$/, "") || "/";
     if (route === path) {
       link.classList.add("is-active");
       link.setAttribute("aria-current", "page");
@@ -114,9 +115,10 @@ function initContactComposer() {
     const body = encodeURIComponent(
       `Name: ${name}\nReply-To: ${email}\nDivision / Topic: ${topic}\n\n${message}`
     );
-    window.location.href = `mailto:dogma1235@gmail.com?subject=${subject}&body=${body}`;
+    const to = "dogma1235@gmail.com";
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
     setStatus(
-      "Your email app has been opened with a pre-filled draft to dogma1235@gmail.com. No data is stored on this website.",
+      `Your email app has been opened with a pre-filled draft to ${to}. No data is stored on this website.`,
       "success"
     );
   });
@@ -127,9 +129,120 @@ function initYear() {
   if (el) el.textContent = String(new Date().getFullYear());
 }
 
+function initHomeMobileMenu() {
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const mobileMenu = document.getElementById("mobileMenu");
+  const iconOpen = document.getElementById("menuIconOpen");
+  const iconClose = document.getElementById("menuIconClose");
+  if (!menuBtn || !mobileMenu) return;
+
+  const setMenuOpen = (open) => {
+    mobileMenu.classList.toggle("is-hidden", !open);
+    if (iconOpen) iconOpen.classList.toggle("is-hidden", open);
+    if (iconClose) iconClose.classList.toggle("is-hidden", !open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+  };
+
+  setMenuOpen(false);
+
+  menuBtn.addEventListener("click", () => {
+    const isOpen = !mobileMenu.classList.contains("is-hidden");
+    setMenuOpen(!isOpen);
+  });
+
+  document.querySelectorAll(".mobile-link").forEach((link) => {
+    link.addEventListener("click", () => setMenuOpen(false));
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !mobileMenu.classList.contains("is-hidden")) {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+}
+
+function initHomeModals() {
+  const modalTriggers = document.querySelectorAll("[data-modal]");
+  const modals = document.querySelectorAll(".modal-backdrop");
+  if (!modalTriggers.length || !modals.length) return;
+
+  let lastTrigger = null;
+
+  const closeAllModals = () => {
+    let closedAny = false;
+    modals.forEach((m) => {
+      if (m.classList.contains("open")) closedAny = true;
+      m.classList.remove("open");
+    });
+    document.body.classList.remove("modal-open");
+    if (closedAny && lastTrigger) {
+      lastTrigger.focus();
+      lastTrigger = null;
+    }
+  };
+
+  modalTriggers.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-modal");
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (target) {
+        lastTrigger = btn;
+        target.classList.add("open");
+        document.body.classList.add("modal-open");
+        const closeBtn = target.querySelector(".modal-close");
+        if (closeBtn) closeBtn.focus();
+      }
+    });
+  });
+
+  modals.forEach((modal) => {
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeAllModals();
+    });
+    const closeBtn = modal.querySelector(".modal-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeAllModals);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeAllModals();
+  });
+}
+
+function initScrollReveal() {
+  const revealEls = document.querySelectorAll(".reveal");
+  if (!revealEls.length) return;
+
+  const prefersReduced =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (prefersReduced || !("IntersectionObserver" in window)) {
+    revealEls.forEach((el) => el.classList.add("visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  revealEls.forEach((el) => observer.observe(el));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initActiveNav();
   initMobileDrawer();
+  initHomeMobileMenu();
+  initHomeModals();
+  initScrollReveal();
   initPricingToggle();
   initContactComposer();
   initYear();
